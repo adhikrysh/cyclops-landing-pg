@@ -32,7 +32,7 @@ html = html.replace('<section class="beat flip" id="s2">', '<section class="beat
 
 # weather: original description restored
 html = html.replace('<p class="p">Optical solves bandwidth and inherits weather. A single cloud layer between the telescope and the sky takes the link to zero, and no amount of engineering on the ground changes that. Availability becomes a property of the local climate.</p>',
-    '<p class="p">Optical fixes the bandwidth, then trades it for a new problem: a laser dies in cloud. On the ground, the link is only as reliable as the weather.</p>', 1)
+    '<p class="p">Optical clears the bandwidth ceiling, then inherits the atmosphere. One cloud layer scatters the beam and takes the link to zero &mdash; no power margin buys it back. On the ground, availability is just the local clear-sky fraction.</p>', 1)
 
 # favicon: bare helmet, transparent background
 html = re.sub(r'(<link rel="icon" type="image/png" href=")data:image/png;base64,[^"]+', r'\g<1>img/favicon.png', html, count=1)
@@ -41,21 +41,17 @@ html = re.sub(r'(<link rel="icon" type="image/png" href=")data:image/png;base64,
 html = html.replace('<h2 class="h1">Above the cloud line, the sky is always clear.</h2>',
     '<h2 class="h1">Above the cloud line, always clear.</h2>', 1)
 html = html.replace('<p class="p">Cyclops parks the receive telescope at 20&nbsp;km on a tethered platform, above the weather entirely. The beam from orbit lands in clear sky every hour of the year, and the tether brings it the rest of the way down. The forecast stops mattering.</p>',
-    '<p class="p">Cyclops holds the receive telescope at 20&nbsp;km, above the weather entirely. The beam from orbit lands in clear sky and rides the tether down. The forecast stops mattering.</p>', 1)
+    '<p class="p">Cyclops holds the receive aperture at 20&nbsp;km &mdash; into the stratosphere, above every cloud. The downlink from orbit lands in permanently clear air, and the tether carries the data to the ground over fibre.</p>', 1)
 
-# 02/03 headlines: question form tying back to 00
-html = html.replace('<h2 class="h1">Lasers die in cloud.</h2>',
-    '<h2 class="h1">Why not lasers?</h2>', 1)
-html = html.replace('<h2 class="h1">More ground stations don&rsquo;t fix it.</h2>',
-    '<h2 class="h1">Why not site diversity?</h2>', 1)
+# 02/03: keep the original declarative headlines (drop the repetitive "Why not"); shorten the site-diversity copy
 html = html.replace('<p class="p">Weather is regional, so spare sites have to be far apart. When a front parks over one station, traffic reroutes 1,900&nbsp;km to a clear one and picks up over 50&nbsp;ms of backhaul. Inference traffic can&rsquo;t ride that.</p>',
-    '<p class="p">The popular fix: scatter optical ground stations and route around the weather. But a front darkens a whole region at once, and rerouting adds 50+&nbsp;ms. Too slow for inference at scale.</p>', 1)
+    '<p class="p">Cloud cover is spatially correlated over hundreds of kilometres, so diversity sites must sit far apart. A front over one station reroutes traffic ~1,900&nbsp;km across terrestrial backhaul, adding 50+&nbsp;ms &mdash; latency inference workloads can&rsquo;t absorb.</p>', 1)
 
-# radio: new tagline, original description restored
+# radio: keep the declarative headline; shorten the description
 html = html.replace('''<h2 class="h1">Radio can&rsquo;t carry it.</h2>
       <p class="p">Spectrum is licensed in slivers and shared with everyone else in the sky. A radio downlink tops out near 2&nbsp;Gbps. An orbital data centre running inference needs a hundred times that.</p>''',
-'''<h2 class="h1">Why not radio?</h2>
-      <p class="p">Radio is spectrum-crowded &mdash; it can&rsquo;t scale as more satellites fight for the same bands, and it can&rsquo;t move the bandwidth that mass inference in orbit demands.</p>''', 1)
+'''<h2 class="h1">Radio can&rsquo;t carry it.</h2>
+      <p class="p">Radio runs on licensed spectrum &mdash; narrow, congested bands shared across every operator in orbit. Even the widest allocation tops out near a few&nbsp;Gbps, two orders of magnitude short of what an orbital data centre running inference demands.</p>''', 1)
 
 # ---- photo backdrops inside each copy panel (words overlaid) ----
 def panel(section_marker, img, pos, credit_after, credit_text):
@@ -70,16 +66,16 @@ def panel(section_marker, img, pos, credit_after, credit_text):
         credit_after + f'\n      <span class="g-ccredit">{credit_text}</span>', 1)
 
 panel('<section class="beat" id="s1">', 'goldstone-tall.jpg', '50% 100%;filter:saturate(.8) contrast(.86) sepia(.12) brightness(.82)',
-      'mass inference in orbit demands.</p>',
+      'an orbital data centre running inference demands.</p>',
       'Sunset at Goldstone &middot; NASA/JPL')
 panel('<section class="beat" id="s2">', 'storm-front.jpg', '50% 42%;filter:saturate(.78) contrast(.86) sepia(.12) brightness(.68)',
-      'as reliable as the weather.</p>',
+      'the local clear-sky fraction.</p>',
       'A storm front along the Persian Gulf &middot; NASA')
 panel('<section class="beat" id="s3">', 'farm-coast.jpg', '46% 38%;filter:saturate(.78) contrast(.86) sepia(.12) brightness(.72)',
-      'Too slow for inference at scale.</p>',
+      'latency inference workloads can&rsquo;t absorb.</p>',
       'Farmland meeting the coast, from the ISS &middot; NASA')
 panel('<section class="sys" id="s4">', 'shuttle-clouds.jpg', '38% 42%',
-      'The forecast stops mattering.</p>',
+      'the tether carries the data to the ground over fibre.</p>',
       'Endeavour through the cloud deck &middot; STS-134 &middot; NASA')
 
 # s4 becomes copy|viz pair: wrap grid, mount the relay diagram as its scene
@@ -99,6 +95,10 @@ s4_block = s4_block.replace('    </div>\n  </section>', '    </div>\n    </div>\
 html = html[:s4_i] + html[s4_end:]
 prob_i = html.index('<div class="problems">')
 html = html[:prob_i] + s4_block + '\n\n  ' + html[prob_i:]
+
+# focus the page itself on every view switch so scroll/keys work without a click first
+html = html.replace("if(t)t.hidden=false;window.scrollTo(0,0);",
+    "if(t)t.hidden=false;window.scrollTo(0,0);try{document.body.focus({preventScroll:true});}catch(e){}", 1)
 
 # contact page: minimal — one statement, no panels
 html = html.replace('<h1 class="h1">Talk to the founders.</h1>', '<h1 class="h1">Connect with our team.</h1>', 1)
@@ -174,7 +174,7 @@ html = html.replace('sat:{x:W*0.5,y:H*0.18}', 'sat:{x:W*0.5,y:H*0.24}', 1)
 html = html.replace('sat:{x:W*0.84,y:H*0.2}', 'sat:{x:W*0.84,y:H*0.26}', 1)
 
 # replay the zoom-out when 00 enters the viewport
-html = html.replace('</body>', '<script>(function(){if(matchMedia("(max-width:880px)").matches||matchMedia("(pointer:coarse)").matches)return;var SEC=["#top","#s4","#s1","#s2","#s3",".pfoot"].map(function(q){return document.querySelector(q);}).filter(Boolean);function contactOpen(){var c=document.getElementById("contact");return c&&!c.hidden;}function tops(){var max=document.documentElement.scrollHeight-window.innerHeight;return SEC.map(function(el){return Math.min(el.getBoundingClientRect().top+window.scrollY,max);});}var target=-1,animId=0,animating=false,lastT=0,accum=0,consumed=false;function curIndex(){var y=window.scrollY,ts=tops(),b=0;for(var i=0;i<ts.length;i++)if(ts[i]<=y+12)b=i;return b;}function fire(dir){var ts=tops();var base=animating?target:curIndex();var next=Math.max(0,Math.min(ts.length-1,base+dir));if(next===base&&!animating)return;target=next;var from=window.scrollY,to=ts[target];if(Math.abs(to-from)<1){animating=false;return;}animating=true;var id=++animId,t0=performance.now(),dur=620;(function step(n){if(id!==animId)return;var p=Math.min(1,(n-t0)/dur),e=1-Math.pow(1-p,3);window.scrollTo(0,from+(to-from)*e);if(p<1)requestAnimationFrame(step);else animating=false;})(t0);}window.addEventListener("wheel",function(e){if(contactOpen())return;e.preventDefault();var n=performance.now();if(n-lastT>90){accum=0;consumed=false;}lastT=n;accum+=e.deltaY;if(!consumed&&Math.abs(accum)>50){consumed=true;fire(accum>0?1:-1);}},{passive:false});window.addEventListener("keydown",function(e){if(contactOpen())return;if(e.key==="ArrowDown"||e.key==="PageDown"||(e.key===" "&&!e.shiftKey)){e.preventDefault();fire(1);}else if(e.key==="ArrowUp"||e.key==="PageUp"||(e.key===" "&&e.shiftKey)){e.preventDefault();fire(-1);}},{passive:false});})();</script><script>(function(){var s4=document.getElementById("s4");if(!s4)return;function cnt(){s4.querySelectorAll(".spec-num [data-count]").forEach(function(el){var t=parseFloat(el.dataset.count),dec=+(el.dataset.dec||0),t0=performance.now(),dur=1400;(function step(n){var p=Math.min(1,(n-t0)/dur),e=1-Math.pow(1-p,3);el.textContent=(t*e).toFixed(dec);if(p<1)requestAnimationFrame(step);})(performance.now());});}new IntersectionObserver(function(es,io){es.forEach(function(e){if(e.isIntersecting&&e.intersectionRatio>=0.35){s4.classList.add("in-view");io.disconnect();}});},{threshold:[0.35]}).observe(s4);var sp=s4.querySelector(".specs");if(sp){new IntersectionObserver(function(es,io){es.forEach(function(e){if(e.isIntersecting&&e.intersectionRatio>=0.4){cnt();io.disconnect();}});},{threshold:[0.4]}).observe(sp);}})();</script>\n</body>', 1)
+html = html.replace('</body>', '<script>(function(){try{document.body.tabIndex=-1;document.body.style.outline="none";}catch(e){}function grab(){try{var a=document.activeElement;if(!a||a===document.body||a===document.documentElement){window.focus();document.body.focus({preventScroll:true});}}catch(e){}}grab();["load","focus","pointerdown"].forEach(function(ev){window.addEventListener(ev,grab);});document.addEventListener("visibilitychange",function(){if(!document.hidden)grab();});if(matchMedia("(max-width:880px)").matches||matchMedia("(pointer:coarse)").matches)return;var SEC=["#top","#s4","#s1","#s2","#s3",".pfoot"].map(function(q){return document.querySelector(q);}).filter(Boolean);function contactOpen(){var c=document.getElementById("contact");return c&&!c.hidden;}function tops(){var max=document.documentElement.scrollHeight-window.innerHeight;return SEC.map(function(el){return Math.min(el.getBoundingClientRect().top+window.scrollY,max);});}var target=-1,animId=0,animating=false,lastT=0,accum=0,consumed=false;function curIndex(){var y=window.scrollY,ts=tops(),b=0;for(var i=0;i<ts.length;i++)if(ts[i]<=y+12)b=i;return b;}function fire(dir){var ts=tops();var base=animating?target:curIndex();var next=Math.max(0,Math.min(ts.length-1,base+dir));if(next===base&&!animating)return;target=next;var from=window.scrollY,to=ts[target];if(Math.abs(to-from)<1){animating=false;return;}animating=true;var id=++animId,t0=performance.now(),dur=620;(function step(n){if(id!==animId)return;var p=Math.min(1,(n-t0)/dur),e=1-Math.pow(1-p,3);window.scrollTo(0,from+(to-from)*e);if(p<1)requestAnimationFrame(step);else animating=false;})(t0);}window.addEventListener("wheel",function(e){if(contactOpen())return;e.preventDefault();var n=performance.now();if(n-lastT>90){accum=0;consumed=false;}lastT=n;accum+=e.deltaY;if(!consumed&&Math.abs(accum)>40){consumed=true;fire(accum>0?1:-1);}},{passive:false});window.addEventListener("keydown",function(e){if(contactOpen())return;if(e.key==="ArrowDown"||e.key==="PageDown"||(e.key===" "&&!e.shiftKey)){e.preventDefault();fire(1);}else if(e.key==="ArrowUp"||e.key==="PageUp"||(e.key===" "&&e.shiftKey)){e.preventDefault();fire(-1);}},{passive:false});})();</script><script>(function(){var s4=document.getElementById("s4");if(!s4)return;function cnt(){s4.querySelectorAll(".spec-num [data-count]").forEach(function(el){var t=parseFloat(el.dataset.count),dec=+(el.dataset.dec||0),t0=performance.now(),dur=1400;(function step(n){var p=Math.min(1,(n-t0)/dur),e=1-Math.pow(1-p,3);el.textContent=(t*e).toFixed(dec);if(p<1)requestAnimationFrame(step);})(performance.now());});}new IntersectionObserver(function(es,io){es.forEach(function(e){if(e.isIntersecting&&e.intersectionRatio>=0.35){s4.classList.add("in-view");io.disconnect();}});},{threshold:[0.35]}).observe(s4);var sp=s4.querySelector(".specs");if(sp){new IntersectionObserver(function(es,io){es.forEach(function(e){if(e.isIntersecting&&e.intersectionRatio>=0.4){cnt();io.disconnect();}});},{threshold:[0.4]}).observe(sp);}})();</script>\n</body>', 1)
 
 # 5. availability claim: 99.99
 html = html.replace('99.999', '99.99')
@@ -261,6 +261,12 @@ nav.cells a.get:hover{color:#fff;text-decoration-color:#fff;background:transpare
 #contact .founders{justify-content:flex-start;}
 #contact .contact-list .email{color:var(--ink);border-color:rgba(255,255,255,.35);font-weight:400;font-size:clamp(15px,1.3vw,18px);letter-spacing:.01em;}
 #contact .contact-list .email:hover{color:#fff;border-color:#fff;}
+/* contact: founder bubbles grow + light up in LinkedIn blue on hover/focus of the photo or the link */
+.fli{border-radius:999px;}
+.founder .fface,.founder .fli,.founder .fname{transition:transform .28s cubic-bezier(.2,.7,.2,1),border-color .28s,background-color .28s,color .28s,box-shadow .28s;}
+.founder:hover .fface,.founder:focus-within .fface{transform:scale(1.09);border-color:#e03028;box-shadow:0 0 0 4px rgba(224,48,40,.3),0 10px 26px rgba(224,48,40,.42);}
+.founder:hover .fli,.founder:focus-within .fli{transform:scale(1.07);background:#e03028;border-color:#e03028;color:#fff;}
+.founder:hover .fname,.founder:focus-within .fname{color:#fff;}
 .spec-num b{font-weight:inherit;}
 /* right panels echo the left: display-scale numbers in the headline serif, labels stay Barlow */
 .tp-val,.tp-x b,.wx-gbps,.lat-big,.spec-num{font-family:"Source Serif 4",Georgia,serif;font-weight:500;}
